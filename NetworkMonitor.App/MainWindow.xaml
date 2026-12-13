@@ -1,0 +1,212 @@
+<Window x:Class="NetworkMonitor.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NetworkMonitor" Width="1000" Height="685" MinWidth="750" MinHeight="490"
+        WindowStartupLocation="CenterScreen" Background="#101827" Foreground="#EAF0FA">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Muted" Color="#AABBD0"/>
+        <SolidColorBrush x:Key="Accent" Color="#6FE5BA"/>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#EAF0FA"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="MinHeight" Value="30"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="MinWidth" Value="110"/>
+            <Setter Property="MinHeight" Value="28"/>
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="Background" Value="#172337"/>
+            <Setter Property="RowBackground" Value="#172337"/>
+            <Setter Property="AlternatingRowBackground" Value="#1B2A40"/>
+            <Setter Property="Foreground" Value="#EAF0FA"/>
+            <Setter Property="BorderBrush" Value="#36506C"/>
+            <Setter Property="RowHeight" Value="28"/>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#253850"/>
+            <Setter Property="Foreground" Value="#EAF0FA"/>
+            <Setter Property="Padding" Value="8,4"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Padding" Value="13,7"/>
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="Help" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="20">
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="NetworkMonitor" FontSize="28" FontWeight="Bold"/>
+                <TextBlock x:Name="NetworkSummary" Text="Reading Windows adapters…" Foreground="{StaticResource Muted}"/>
+            </StackPanel>
+            <Border Grid.Column="1" Background="#172337" CornerRadius="8" Padding="13,7" Margin="8,0">
+                <StackPanel MinWidth="114">
+                    <TextBlock Text="DOWNLOAD" Foreground="{StaticResource Muted}" FontSize="11"/>
+                    <TextBlock x:Name="DownloadRate" Text="—" Foreground="{StaticResource Accent}" FontSize="20"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="#172337" CornerRadius="8" Padding="13,7">
+                <StackPanel MinWidth="114">
+                    <TextBlock Text="UPLOAD" Foreground="{StaticResource Muted}" FontSize="11"/>
+                    <TextBlock x:Name="UploadRate" Text="—" Foreground="{StaticResource Accent}" FontSize="20"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <TextBlock x:Name="Footer" DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                   Margin="0,9,0,0"/>
+        <TabControl x:Name="Views" Background="#101827" Foreground="#EAF0FA" BorderBrush="#36506C">
+            <TabItem Header="Today">
+                <DockPanel Margin="14">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Live traffic" Style="{StaticResource Section}"/>
+                        <TextBlock x:Name="TodaySummary" Style="{StaticResource Help}"/>
+                        <DataGrid x:Name="InterfacesGrid" Height="128" Margin="0,0,0,15" AutomationProperties.Name="Live adapter traffic">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Network adapter" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Download" Binding="{Binding Download}" Width="150"/>
+                                <DataGridTextColumn Header="Upload" Binding="{Binding Upload}" Width="150"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="Which apps used your data" Style="{StaticResource Section}"/>
+                        <TextBlock x:Name="ProcessStatus" Style="{StaticResource Help}"/>
+                    </StackPanel>
+                    <DataGrid x:Name="AppsGrid" AutomationProperties.Name="Today per-app usage">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="App" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Downloaded today" Binding="{Binding Download}" Width="150"/>
+                            <DataGridTextColumn Header="Uploaded today" Binding="{Binding Upload}" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Usage History">
+                <DockPanel Margin="14">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Usage History" Style="{StaticResource Section}"/>
+                        <WrapPanel Margin="0,0,0,8">
+                            <ComboBox x:Name="Period" SelectionChanged="HistoryFilterChanged" SelectedIndex="1" AutomationProperties.Name="Period">
+                                <ComboBoxItem Content="Today"/><ComboBoxItem Content="Last 7 days"/>
+                                <ComboBoxItem Content="Last 30 days"/><ComboBoxItem Content="Last 365 days"/>
+                            </ComboBox>
+                            <ComboBox x:Name="HistoryNetwork" SelectionChanged="HistoryFilterChanged" AutomationProperties.Name="Network filter"/>
+                            <CheckBox x:Name="ByApp" Content="By app" Foreground="#EAF0FA" VerticalAlignment="Center"
+                                      Margin="0,0,9,0" Checked="HistoryFilterChanged" Unchecked="HistoryFilterChanged"/>
+                            <Button Content="Export CSV…" Click="ExportHistory"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="HistorySummary" Style="{StaticResource Help}"/>
+                        <Border BorderBrush="#36506C" BorderThickness="1" Background="#172337" Margin="0,0,0,12">
+                            <Canvas x:Name="UsageChart" Height="106" SizeChanged="ChartSizeChanged" AutomationProperties.Name="Daily volume chart"/>
+                        </Border>
+                        <TextBlock x:Name="ChartRange" Style="{StaticResource Help}"/>
+                    </StackPanel>
+                    <DataGrid x:Name="HistoryGrid" AutomationProperties.Name="Usage history totals">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Day or app" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Download" Binding="{Binding Download}" Width="150"/>
+                            <DataGridTextColumn Header="Upload" Binding="{Binding Upload}" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Connections">
+                <DockPanel Margin="14">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Connections" Style="{StaticResource Section}"/>
+                        <TextBlock Text="Windows TCP connections and listeners, plus UDP bindings. UDP does not expose a peer here."
+                                   Style="{StaticResource Help}"/>
+                        <WrapPanel Margin="0,0,0,9">
+                            <TextBox x:Name="ConnectionFilter" Width="180" Margin="0,0,8,0"
+                                     VerticalContentAlignment="Center" TextChanged="FilterConnections" AutomationProperties.Name="Filter connections"/>
+                            <Button Content="Refresh" Click="RefreshConnectionsClick"/>
+                            <Button Content="Block selected app…" Click="BlockConnection" x:Name="BlockSelected"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="ConnectionStatus" Style="{StaticResource Help}"/>
+                    </StackPanel>
+                    <DataGrid x:Name="ConnectionsGrid" AutomationProperties.Name="Current connections">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="App" Binding="{Binding App.Name}" Width="*"/>
+                            <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="65"/>
+                            <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}" Width="70"/>
+                            <DataGridTextColumn Header="Local" Binding="{Binding Local}" Width="*"/>
+                            <DataGridTextColumn Header="Remote" Binding="{Binding Remote}" Width="*"/>
+                            <DataGridTextColumn Header="State" Binding="{Binding State}" Width="94"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Firewall">
+                <DockPanel Margin="14">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Firewall" Style="{StaticResource Section}"/>
+                        <TextBlock Text="Block outbound traffic for an executable. Unblock removes only NetworkMonitor’s rule; other firewall policy still applies."
+                                   Style="{StaticResource Help}"/>
+                        <WrapPanel Margin="0,0,0,9">
+                            <Button x:Name="BlockFile" Content="Block an app…" Click="PickExecutable"/>
+                            <Button x:Name="UnblockFile" Content="Unblock selected" Click="UnblockExecutable"/>
+                            <Button Content="Refresh" Click="RefreshFirewallClick"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="FirewallStatus" Style="{StaticResource Help}"/>
+                    </StackPanel>
+                    <ListBox x:Name="BlockedApps" Background="#172337" Foreground="#EAF0FA"
+                             BorderBrush="#36506C" AutomationProperties.Name="Apps blocked by NetworkMonitor"/>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Network">
+                <ScrollViewer Margin="14" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Network" Style="{StaticResource Section}"/>
+                        <TextBlock x:Name="CostStatus" Style="{StaticResource Help}"/>
+                        <TextBlock Text="Hotspot mode" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                        <TextBlock Text="When protection is on, NetworkMonitor won’t run speed tests. Use Windows’ metered connection settings to limit other apps."
+                                   Style="{StaticResource Help}"/>
+                        <ComboBox x:Name="Hotspot" HorizontalAlignment="Left" Width="196" SelectionChanged="HotspotChanged"
+                                  AutomationProperties.Name="Hotspot mode">
+                            <ComboBoxItem Content="Follow Windows"/><ComboBoxItem Content="Always protect"/><ComboBoxItem Content="Off"/>
+                        </ComboBox>
+                        <Button Content="Open Windows network settings" Margin="0,9,0,20" HorizontalAlignment="Left" Click="OpenNetworkSettings"/>
+                        <TextBlock Text="Notification area" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                        <TextBlock Text="Close the window to keep monitoring in the notification area. Point to the icon for live rates, click to reopen, or right-click to quit."
+                                   Style="{StaticResource Help}"/>
+                        <Button Content="Hide to notification area" HorizontalAlignment="Left" Click="HideWindow"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Speed Test">
+                <StackPanel Margin="14">
+                    <TextBlock Text="Speed Test" Style="{StaticResource Section}"/>
+                    <TextBlock Text="Measure HTTP latency, download and upload using Cloudflare. One run transfers about 12 MB. Results estimate throughput, not the adapter’s link speed."
+                               Style="{StaticResource Help}"/>
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button x:Name="RunSpeed" Content="Run speed test" Click="RunSpeedTest"/>
+                        <Button x:Name="CancelSpeed" Content="Cancel" Click="CancelSpeedTest" IsEnabled="False"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="SpeedStatus" Text="Ready" Style="{StaticResource Help}"/>
+                    <TextBlock x:Name="LatencyResult" FontSize="18" Margin="0,0,0,10" Text="Latency: —"/>
+                    <TextBlock x:Name="DownloadResult" FontSize="18" Margin="0,0,0,10" Text="Download: —"/>
+                    <TextBlock x:Name="UploadResult" FontSize="18" Text="Upload: —"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
